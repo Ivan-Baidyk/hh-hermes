@@ -1,0 +1,18 @@
+services:
+  hh-oauth:
+    build: .
+    container_name: hh-oauth
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    # Порт наружу — через reverse-proxy (Nginx / Caddy / Nginx Proxy Manager) с HTTPS.
+    # Коннектор должен быть доступен по PUBLIC_BASE_URL (см. .env), т.к. это Redirect URI.
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
